@@ -2,607 +2,301 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
-  />
-
-  <meta
-    name="theme-color"
-    content="#111111"
-  />
-
-  <title>Workout Logger</title>
-
-  <link
-    rel="stylesheet"
-    href="style.css"
-  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d10" />
+  <title>WORKOUT LOGGER</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
   <main class="app">
     <header class="app-header">
-      <h1>Workout Logger</h1>
-
-      <div class="training-rule">
-        <div>
-          前回より、１回でも多く、１kgでも重く
-        </div>
-
-        <div>
-          10回出来たら次ある重さに
-        </div>
-      </div>
+      <div class="brand-badge">PROGRESSIVE OVERLOAD</div>
+      <h1>WORKOUT LOGGER</h1>
+      <p class="training-rule">
+        +1 Rep or +1 kg over last session · Hit 10 reps, level up.
+      </p>
     </header>
 
-    <nav
-      class="tabs"
-      aria-label="画面切り替え"
-    >
-      <button
-        type="button"
-        class="tab-button active"
-        data-tab="log"
-      >
-        記録
-      </button>
-
-      <button
-        type="button"
-        class="tab-button"
-        data-tab="calendar"
-      >
-        カレンダー
-      </button>
+    <nav class="tabs" aria-label="Navigation">
+      <button type="button" class="tab-button active" data-tab="log">Log</button>
+      <button type="button" class="tab-button" data-tab="calendar">Calendar</button>
     </nav>
 
-    <!-- トレーニング記録 -->
-    <section
-      id="logTab"
-      class="tab-panel active"
-    >
-      <!-- 今日の設定 -->
+    <!-- LOG TAB -->
+    <section id="logTab" class="tab-panel active">
       <section class="card">
-        <h2>今日の設定</h2>
+        <div class="card-header">
+          <h2>Session Setup</h2>
+        </div>
 
-        <label class="field date-field">
-          <span>日付</span>
+        <div class="form-grid">
+          <label class="field">
+            <span>Date</span>
+            <input type="date" id="workoutDate" />
+          </label>
 
-          <div class="date-input-wrap">
-            <span
-              class="date-icon"
-              aria-hidden="true"
-            >
-              📅
-            </span>
-
-            <input
-              type="date"
-              id="workoutDate"
-            />
-          </div>
-        </label>
-
-        <label class="field">
-          <span>メインの部位</span>
-
-          <select id="bodyPart">
-            <option value="">
-              選択してください
-            </option>
-
-            <option value="胸">
-              胸
-            </option>
-
-            <option value="背中">
-              背中
-            </option>
-
-            <option value="脚">
-              脚
-            </option>
-
-            <option value="腕">
-              腕
-            </option>
-
-            <option value="肩">
-              肩
-            </option>
-
-            <option value="腹">
-              腹
-            </option>
-
-            <option value="全身">
-              全身
-            </option>
-          </select>
-        </label>
+          <label class="field">
+            <span>Primary Target</span>
+            <select id="bodyPart">
+              <option value="">Select target...</option>
+              <option value="胸">Chest (胸)</option>
+              <option value="背中">Back (背中)</option>
+              <option value="脚">Legs (脚)</option>
+              <option value="腕">Arms (腕)</option>
+              <option value="肩">Shoulders (肩)</option>
+              <option value="腹">Abs (腹)</option>
+              <option value="全身">Full Body (全身)</option>
+            </select>
+          </label>
+        </div>
 
         <fieldset class="extra-body-parts">
-          <legend>一緒に表示する部位（複数選択可）</legend>
+          <legend>Additional Targets (Optional)</legend>
           <div id="extraBodyParts" class="extra-body-parts-list"></div>
-          <p>メインの部位は上で選択してください。</p>
         </fieldset>
 
         <label class="field">
-          <span>全体メモ</span>
-
-          <textarea
-            id="sessionMemo"
-            rows="2"
-            placeholder="例：体調、混雑、フォーム感覚など"
-          ></textarea>
+          <span>Session Note</span>
+          <textarea id="sessionMemo" rows="2" placeholder="Condition, energy, gym crowd, form cues..."></textarea>
         </label>
 
-        <button
-          type="button"
-          id="loadExercisesButton"
-          class="button primary"
-        >
-          種目を読み込む
+        <button type="button" id="loadExercisesButton" class="button primary">
+          Load Exercises
         </button>
       </section>
 
-      <!-- 種目選択 -->
       <section class="card">
-        <h2>今日やる種目を選ぶ</h2>
-
-        <div
-          id="statusMessage"
-          class="status-message"
-        >
-          部位を選んで「種目を読み込む」を押してください。
+        <div class="card-header">
+          <h2>Select Exercises</h2>
         </div>
 
-        <div
-          id="exercisePicker"
-          class="exercise-picker"
-        ></div>
+        <div id="statusMessage" class="status-message">
+          Select a target muscle group and tap "Load Exercises".
+        </div>
 
-        <!-- 種目マスター操作 -->
+        <div id="exercisePicker" class="exercise-picker"></div>
+
         <div class="exercise-master-actions">
-          <button
-            type="button"
-            id="createExerciseButton"
-            class="button small"
-          >
-            ＋ 新しい種目
+          <button type="button" id="createExerciseButton" class="button ghost small">
+            ＋ New Exercise
           </button>
-
-          <button
-            type="button"
-            id="archiveExercisesButton"
-            class="button small danger-button"
-          >
-            選択した種目を削除
+          <button type="button" id="archiveExercisesButton" class="button danger-ghost small" disabled>
+            Archive Selected
           </button>
         </div>
 
-        <button
-          type="button"
-          id="addSelectedExercisesButton"
-          class="button secondary"
-          disabled
-        >
-          選んだ種目を追加
+        <button type="button" id="addSelectedExercisesButton" class="button secondary" disabled>
+          Add to Workout
         </button>
       </section>
 
-      <!-- 今回のトレーニング -->
       <section class="card">
-        <h2>今回のトレーニング</h2>
-
-        <div
-          id="exerciseList"
-          class="exercise-list"
-        ></div>
+        <div class="card-header">
+          <h2>Active Workout</h2>
+        </div>
+        <div id="exerciseList" class="exercise-list"></div>
       </section>
 
-      <!-- 保存 -->
       <section class="card submit-card">
-        <button
-          type="button"
-          id="submitButton"
-          class="button submit"
-          disabled
-        >
-          Notionに保存
+        <button type="button" id="submitButton" class="button submit" disabled>
+          Save Workout
         </button>
-
-        <div
-          id="submitMessage"
-          class="submit-message"
-        ></div>
+        <div id="submitMessage" class="submit-message"></div>
       </section>
     </section>
 
-    <!-- カレンダー -->
-    <section
-      id="calendarTab"
-      class="tab-panel"
-    >
+    <!-- CALENDAR TAB -->
+    <section id="calendarTab" class="tab-panel">
       <section class="card calendar-card">
         <div class="calendar-header">
-          <button
-            type="button"
-            id="prevMonthButton"
-            class="calendar-nav-button"
-          >
-            前月
-          </button>
-
-          <div>
-            <h2 id="calendarTitle">
-              カレンダー
-            </h2>
-
-            <div
-              id="calendarStatus"
-              class="calendar-status"
-            >
-              読み込み前
-            </div>
+          <button type="button" id="prevMonthButton" class="calendar-nav-button" aria-label="Previous Month">‹</button>
+          <div class="calendar-title-wrap">
+            <h2 id="calendarTitle">Calendar</h2>
+            <div id="calendarStatus" class="calendar-status">Ready</div>
           </div>
-
-          <button
-            type="button"
-            id="nextMonthButton"
-            class="calendar-nav-button"
-          >
-            次月
-          </button>
+          <button type="button" id="nextMonthButton" class="calendar-nav-button" aria-label="Next Month">›</button>
         </div>
 
         <div class="calendar-actions">
-          <button
-            type="button"
-            id="todayMonthButton"
-            class="button calendar-today-button"
-          >
-            今月に戻る
-          </button>
-
-          <button
-            type="button"
-            id="togglePlanFormButton"
-            class="button calendar-plan-toggle-button"
-          >
-            予定を追加
-          </button>
+          <button type="button" id="todayMonthButton" class="button ghost small">Today</button>
+          <button type="button" id="togglePlanFormButton" class="button secondary small">＋ Add Plan</button>
         </div>
 
-        <!-- 予定追加フォーム -->
-        <div
-          id="planForm"
-          class="plan-form hidden"
-        >
-          <h3>予定を追加</h3>
-
+        <div id="planForm" class="plan-form hidden">
+          <h3>Schedule Plan</h3>
+          <div class="form-grid">
+            <label class="field">
+              <span>Date</span>
+              <input type="date" id="planDate" />
+            </label>
+            <label class="field">
+              <span>Target</span>
+              <select id="planBodyPart">
+                <option value="">Select target...</option>
+                <option value="胸">Chest (胸)</option>
+                <option value="背中">Back (背中)</option>
+                <option value="脚">Legs (脚)</option>
+                <option value="腕">Arms (腕)</option>
+                <option value="肩">Shoulders (肩)</option>
+                <option value="腹">Abs (腹)</option>
+                <option value="全身">Full Body (全身)</option>
+              </select>
+            </label>
+          </div>
           <label class="field">
-            <span>予定日</span>
-
-            <input
-              type="date"
-              id="planDate"
-            />
+            <span>Note</span>
+            <textarea id="planMemo" rows="2" placeholder="Heavy bench day, focus on form..."></textarea>
           </label>
-
-          <label class="field">
-            <span>部位</span>
-
-            <select id="planBodyPart">
-              <option value="">
-                選択してください
-              </option>
-
-              <option value="胸">
-                胸
-              </option>
-
-              <option value="背中">
-                背中
-              </option>
-
-              <option value="脚">
-                脚
-              </option>
-
-              <option value="腕">
-                腕
-              </option>
-
-              <option value="肩">
-                肩
-              </option>
-
-              <option value="腹">
-                腹
-              </option>
-
-              <option value="全身">
-                全身
-              </option>
-            </select>
-          </label>
-
-          <label class="field">
-            <span>予定メモ</span>
-
-            <textarea
-              id="planMemo"
-              rows="2"
-              placeholder="例：胸の日、ベンチ重めなど"
-            ></textarea>
-          </label>
-
-          <button
-            type="button"
-            id="savePlanButton"
-            class="button save-plan-button"
-          >
-            予定を保存
-          </button>
-
-          <div
-            id="planMessage"
-            class="plan-message"
-          ></div>
+          <button type="button" id="savePlanButton" class="button primary">Save Plan</button>
+          <div id="planMessage" class="plan-message"></div>
         </div>
 
-        <div
-          class="calendar-weekdays"
-          aria-hidden="true"
-        >
-          <div>月</div>
-          <div>火</div>
-          <div>水</div>
-          <div>木</div>
-          <div>金</div>
-          <div>土</div>
-          <div>日</div>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div><div>SUN</div>
         </div>
 
-        <div
-          id="calendarGrid"
-          class="calendar-grid"
-        ></div>
+        <div id="calendarGrid" class="calendar-grid"></div>
 
         <div class="calendar-legend">
-          <span>
-            <i
-              class="legend-sample actual-sample"
-            ></i>
-
-            実績
-          </span>
-
-          <span>
-            <i
-              class="legend-sample plan-sample"
-            ></i>
-
-            予定
-          </span>
+          <span><i class="legend-sample actual-sample"></i> Completed</span>
+          <span><i class="legend-sample plan-sample"></i> Planned</span>
         </div>
       </section>
     </section>
   </main>
 
-  <!-- 種目選択テンプレート -->
+  <!-- NEW EXERCISE MODAL -->
+  <div id="exerciseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">New Exercise</h3>
+        <button type="button" id="closeModalButton" class="icon-button" aria-label="Close">×</button>
+      </div>
+
+      <label class="field">
+        <span>Target Muscle</span>
+        <select id="modalBodyPart">
+          <option value="胸">Chest (胸)</option>
+          <option value="背中">Back (背中)</option>
+          <option value="脚">Legs (脚)</option>
+          <option value="腕">Arms (腕)</option>
+          <option value="肩">Shoulders (肩)</option>
+          <option value="腹">Abs (腹)</option>
+          <option value="全身">Full Body (全身)</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Exercise Name</span>
+        <input type="text" id="modalExerciseName" placeholder="e.g. Incline Dumbbell Press" />
+      </label>
+
+      <label class="field">
+        <span>Category</span>
+        <select id="modalCategory">
+          <option value="Machine">Machine</option>
+          <option value="Barbell">Barbell</option>
+          <option value="Dumbbell">Dumbbell</option>
+          <option value="Cable">Cable</option>
+          <option value="Bodyweight">Bodyweight</option>
+        </select>
+      </label>
+
+      <div id="modalError" class="modal-error"></div>
+
+      <div class="modal-actions">
+        <button type="button" id="cancelModalButton" class="button ghost">Cancel</button>
+        <button type="button" id="confirmCreateExerciseButton" class="button primary">Add Exercise</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEMPLATES -->
   <template id="pickerItemTemplate">
     <label class="picker-item">
-      <input
-        type="checkbox"
-        class="picker-checkbox"
-      />
-
+      <input type="checkbox" class="picker-checkbox" />
       <span class="picker-order"></span>
-
       <span class="picker-text">
         <span class="picker-name"></span>
-
         <span class="picker-category"></span>
       </span>
     </label>
   </template>
 
-  <!-- 種目カード -->
   <template id="exerciseTemplate">
     <article class="exercise-card">
       <div class="exercise-header">
         <div>
           <h3 class="exercise-name"></h3>
-
           <p class="exercise-category"></p>
         </div>
-
         <div class="exercise-actions">
-          <button
-            type="button"
-            class="move-up-button"
-            aria-label="上へ移動"
-          >
-            ↑
-          </button>
-
-          <button
-            type="button"
-            class="move-down-button"
-            aria-label="下へ移動"
-          >
-            ↓
-          </button>
-
-          <button
-            type="button"
-            class="remove-exercise-button"
-          >
-            削除
-          </button>
+          <button type="button" class="move-up-button icon-btn" aria-label="Move Up">↑</button>
+          <button type="button" class="move-down-button icon-btn" aria-label="Move Down">↓</button>
+          <button type="button" class="remove-exercise-button icon-btn danger" aria-label="Remove">×</button>
         </div>
       </div>
 
-      <!-- 前回記録 -->
       <div class="last-workout">
-        <h4>直近記録・前回メモ</h4>
-
+        <h4>Last Session</h4>
         <div class="last-workout-content"></div>
       </div>
 
-      <!-- 今回記録 -->
       <div class="current-workout">
-        <h4>今回</h4>
-
+        <h4>Current</h4>
         <div class="sets-container"></div>
-
-        <button
-          type="button"
-          class="button small add-set-button"
-        >
-          セット追加
-        </button>
+        <button type="button" class="button ghost small add-set-button">＋ Add Set</button>
       </div>
 
       <label class="field">
-        <span>種目メモ</span>
-
-        <textarea
-          class="exercise-memo"
-          rows="2"
-          placeholder="フォーム、違和感、次回メモなど"
-        ></textarea>
+        <span>Exercise Note</span>
+        <textarea class="exercise-memo" rows="2" placeholder="Form cues, next target..."></textarea>
       </label>
     </article>
   </template>
 
-  <!-- 通常セット -->
   <template id="setTemplate">
     <div class="set-block">
       <div class="set-row">
         <div class="set-number"></div>
-
-        <label>
+        <label class="num-field">
+          <input type="number" class="set-weight" inputmode="decimal" step="0.5" min="0" placeholder="0" />
           <span>kg</span>
-
-          <input
-            type="number"
-            class="set-weight"
-            inputmode="decimal"
-            step="0.5"
-            min="0"
-          />
         </label>
-
-        <label>
-          <span>回</span>
-
-          <input
-            type="number"
-            class="set-reps"
-            inputmode="numeric"
-            step="1"
-            min="0"
-          />
+        <label class="num-field">
+          <input type="number" class="set-reps" inputmode="numeric" step="1" min="0" placeholder="0" />
+          <span>reps</span>
         </label>
-
-        <div
-          class="result-toggle"
-          role="group"
-          aria-label="成功失敗"
-        >
-          <button
-            type="button"
-            class="result-button success active"
-            data-success="true"
-          >
-            GOOD
-          </button>
-
-          <button
-            type="button"
-            class="result-button fail"
-            data-success="false"
-          >
-            FAIL
-          </button>
+        <div class="result-toggle" role="group" aria-label="Result">
+          <button type="button" class="result-button success active" data-success="true">OK</button>
+          <button type="button" class="result-button fail" data-success="false">FAIL</button>
         </div>
-
-        <button
-          type="button"
-          class="remove-set-button"
-          aria-label="セット削除"
-        >
-          ×
-        </button>
+        <button type="button" class="remove-set-button icon-btn" aria-label="Delete Set">×</button>
       </div>
-
       <div class="subsets-container"></div>
-
-      <button
-        type="button"
-        class="add-subset-button"
-      >
-        ＋ ダウンセット
-      </button>
+      <button type="button" class="add-subset-button">＋ Drop Set</button>
     </div>
   </template>
 
-  <!-- ダウンセット -->
   <template id="subsetTemplate">
     <div class="subset-row">
-      <div
-        class="subset-branch"
-        aria-hidden="true"
-      >
-        └
-      </div>
-
+      <div class="subset-branch" aria-hidden="true">└</div>
       <div class="subset-main">
         <div class="subset-heading">
-          <span class="subset-badge">
-            ダウンセット
-          </span>
-
+          <span class="subset-badge">DROP</span>
           <span class="subset-number"></span>
         </div>
-
         <div class="subset-inputs">
-          <label>
+          <label class="num-field">
+            <input type="number" class="subset-weight" inputmode="decimal" step="0.5" min="0" placeholder="0" />
             <span>kg</span>
-
-            <input
-              type="number"
-              class="subset-weight"
-              inputmode="decimal"
-              step="0.5"
-              min="0"
-            />
           </label>
-
-          <label>
-            <span>回</span>
-
-            <input
-              type="number"
-              class="subset-reps"
-              inputmode="numeric"
-              step="1"
-              min="0"
-            />
+          <label class="num-field">
+            <input type="number" class="subset-reps" inputmode="numeric" step="1" min="0" placeholder="0" />
+            <span>reps</span>
           </label>
-
-          <button
-            type="button"
-            class="remove-subset-button"
-            aria-label="ダウンセット削除"
-          >
-            ×
-          </button>
+          <button type="button" class="remove-subset-button icon-btn" aria-label="Delete Drop Set">×</button>
         </div>
       </div>
     </div>
